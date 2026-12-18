@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import PageTitle from '../components/PageTitle'
 import T from '../components/T'
@@ -7,67 +8,182 @@ import { useData } from '../components/Data'
 
 export default function Contact() {
   const { groups } = useData()
-  const [f, setF] = useState({ name: '', phone: '', event: events[0], date: '', guests: '', menu: '', note: '' })
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+
+  const [f, setF] = useState({
+    name: '',
+    phone: '',
+    event: events[0],
+    date: '',
+    guests: '',
+    menu: '',
+    note: ''
+  })
+
+  const set = (k) => (e) =>
+    setF({ ...f, [k]: e.target.value })
 
   const send = (e) => {
     e.preventDefault()
+
     const text = [
       `Hello ${site.name}, I would like to enquire about catering.`,
-      `Name: ${f.name}`, `Phone: ${f.phone}`, `Event: ${f.event}`,
-      f.date && `Date: ${f.date}`, f.guests && `Guests: ${f.guests}`,
-      f.menu && `Menu interest: ${f.menu}`, f.note && `Note: ${f.note}`,
+      `Name: ${f.name}`,
+      `Phone: ${f.phone}`,
+      `Event: ${f.event}`,
+      f.date && `Date: ${f.date}`,
+      f.guests && `Guests: ${f.guests}`,
+      f.menu && `Menu interest: ${f.menu}`,
+      f.note && `Note: ${f.note}`,
     ].filter(Boolean).join('\n')
+
     openWhatsApp(text)
   }
 
   return (
     <>
-      <PageTitle en="Contact Us" ta="எங்களைத் தொடர்பு கொள்ள" subEn="Tell us about your function" subTa="உங்கள் விழாவைப் பற்றி கூறுங்கள்" />
+      <PageTitle
+        en="Contact Us"
+        ta="எங்களைத் தொடர்பு கொள்ள"
+        subEn="Tell us about your function"
+        subTa="உங்கள் விழாவைப் பற்றி கூறுங்கள்"
+      />
+
       <section className="section">
         <div className="container contact">
+
           <div className="contact__info">
+
             <div className="infocard">
-              <h3><T en="Address" ta="முகவரி" /></h3>
+              <h3>
+                <T en="Address" ta="முகவரி" />
+              </h3>
               <p>{site.address}</p>
             </div>
+
             <div className="infocard">
-              <h3><T en="Call" ta="அழைக்க" /></h3>
-              <p>{site.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}>{p.label}</a>)}</p>
+              <h3>
+                <T en="Call" ta="அழைக்க" />
+              </h3>
+              <p>
+                {site.phones.map((p) => (
+                  <a key={p.tel} href={`tel:${p.tel}`}>
+                    {p.label}
+                  </a>
+                ))}
+              </p>
             </div>
+
             <div className="infocard">
-              <h3><T en="Email & Web" ta="மின்னஞ்சல் & இணையம்" /></h3>
-              <p><a href={`mailto:${site.email}`}>{site.email}</a><span>{site.web}</span></p>
+              <h3>
+                <T en="Email & Web" ta="மின்னஞ்சல் & இணையம்" />
+              </h3>
+              <p>
+                <a href={`mailto:${site.email}`}>
+                  {site.email}
+                </a>
+                <span>{site.web}</span>
+              </p>
             </div>
+
+            {/* Updated Annur, Coimbatore Google Map */}
             <iframe
-              title="Map" loading="lazy" className="map"
-              src={`https://www.google.com/maps?q=${encodeURIComponent('Brindavan Street Extn, West Mambalam, Chennai 600033')}&output=embed`}
+              title="Pasumai Caterers Location - Annur"
+              loading="lazy"
+              className="map"
+              referrerPolicy="no-referrer-when-downgrade"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(
+                'No.2/285 Varsha Towers, Opp City Union Bank, Mettupalayam Road, Annur, Coimbatore - 641653'
+              )}&output=embed`}
             />
+
           </div>
 
           <form className="form" onSubmit={send}>
-            <h3><T en="Send an Enquiry" ta="விசாரணை அனுப்புக" /></h3>
+
+            <h3>
+              <T en="Send an Enquiry" ta="விசாரணை அனுப்புக" />
+            </h3>
+
             <div className="form__row">
-              <label>Name / பெயர்<input required value={f.name} onChange={set('name')} /></label>
-              <label>Phone / தொலைபேசி<input required inputMode="tel" value={f.phone} onChange={set('phone')} /></label>
-            </div>
-            <div className="form__row">
-              <label>Event / விழா
-                <select value={f.event} onChange={set('event')}>{events.map((x) => <option key={x}>{x}</option>)}</select>
+              <label>
+                Name / பெயர்
+                <input
+                  required
+                  value={f.name}
+                  onChange={set('name')}
+                />
               </label>
-              <label>Date / தேதி<input type="date" value={f.date} onChange={set('date')} /></label>
+
+              <label>
+                Phone / தொலைபேசி
+                <input
+                  required
+                  inputMode="tel"
+                  value={f.phone}
+                  onChange={set('phone')}
+                />
+              </label>
             </div>
+
             <div className="form__row">
-              <label>Guests / விருந்தினர்கள்<input inputMode="numeric" value={f.guests} onChange={set('guests')} /></label>
-              <label>Menu / மெனு
+              <label>
+                Event / விழா
+                <select value={f.event} onChange={set('event')}>
+                  {events.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Date / தேதி
+                <input
+                  type="date"
+                  value={f.date}
+                  onChange={set('date')}
+                />
+              </label>
+            </div>
+
+            <div className="form__row">
+              <label>
+                Guests / விருந்தினர்கள்
+                <input
+                  inputMode="numeric"
+                  value={f.guests}
+                  onChange={set('guests')}
+                />
+              </label>
+
+              <label>
+                Menu / மெனு
                 <select value={f.menu} onChange={set('menu')}>
                   <option value="">Not decided</option>
-                  {groups.flatMap((g) => g.menus).map((m) => <option key={m.id} value={m.en}>{m.en}</option>)}
+                  {groups.flatMap((g) => g.menus).map((m) => (
+                    <option key={m.id} value={m.en}>
+                      {m.en}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
-            <label>Message / செய்தி<textarea rows="4" value={f.note} onChange={set('note')} /></label>
-            <button className="btn btn--magenta" type="submit"><T en="Send on WhatsApp" ta="வாட்ஸ்அப்பில் அனுப்பு" /></button>
+
+            <label>
+              Message / செய்தி
+              <textarea
+                rows="4"
+                value={f.note}
+                onChange={set('note')}
+              />
+            </label>
+
+            <button className="btn btn--magenta" type="submit">
+              <T
+                en="Send on WhatsApp"
+                ta="வாட்ஸ்அப்பில் அனுப்பு"
+              />
+            </button>
+
           </form>
         </div>
       </section>
