@@ -27,19 +27,17 @@ export const hall = {
   photos: ['012-029', '012-034', '012-035'],
 }
 
-// Photos extracted from the menu PDF (public/images)
+// Gallery photos (public/images). When the admin panel/API is online, the gallery comes from the database;
+// this list is the starting content (used by `npm run seed` in /server) and the offline fallback.
 export const gallery = [
-  ['012-027', 'Traditional welcome girls'],
-  ['012-035', 'Welcome with red carpet'],
-  ['012-031', 'Decorated horse carriage'],
-  ['012-028', 'Festive decor display'],
-  ['012-029', 'Banquet seating on the lawn'],
-  ['012-030', 'Buffet tents'],
-  ['012-032', 'Folk dance performance'],
-  ['012-033', 'Traditional drummers'],
-  ['012-034', 'Illuminated entrance'],
-  ['012-036', 'Event security team'],
-  ['012-037', 'Fruit and vegetable carving'],
-  ['012-038', 'Fresh fruit counter'],
-  ['012-040', 'Chocolate fountain'],
+  ['gallery-01', 'Welcome girls in traditional Kerala sarees'],
+  ['gallery-02', 'Chenda melam welcome at the entrance'],
+  ['gallery-03', 'Wedding doll decor display'],
+  ['gallery-04', 'Live sweet corn and snack counter'],
+  ['gallery-05', 'Couple photo panel welcome wall'],
+  ['gallery-06', 'Dining hall ready for service'],
+  ['gallery-07', 'Chocolate fountain and popcorn stall'],
+  ['gallery-08', 'Herbal tea counter'],
+  ['gallery-09', 'Live tea varieties counter'],
+  ['gallery-10', 'Live street-style snack tawa'],
 ]

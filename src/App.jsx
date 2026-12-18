@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { LangContext } from './components/T'
 import { OrderProvider } from './components/Order'
+import { DataProvider } from './components/Data'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -10,6 +11,7 @@ import Order from './pages/Order'
 import Hall from './pages/Hall'
 import Services from './pages/Services'
 import Contact from './pages/Contact'
+import Admin from './pages/Admin'
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -36,6 +38,7 @@ export default function App() {
   }
   return (
     <LangContext.Provider value={{ lang, setLang }}>
+      <DataProvider>
       <OrderProvider>
         <div className="app" data-lang={lang}>
           <ScrollToTop />
@@ -48,12 +51,14 @@ export default function App() {
               <Route path="/hall" element={<Hall />} />
               <Route path="/services" element={<Services />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<Home />} />
             </Routes>
           </main>
           <Footer />
         </div>
       </OrderProvider>
+      </DataProvider>
     </LangContext.Provider>
   )
 }

@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom'
 import Pattern from '../components/Pattern'
 import Photo from '../components/Photo'
 import T from '../components/T'
-import { site, gallery, hall } from '../data/site'
-import { groups, countItems, services, staff } from '../data/menus'
+import Bento from '../components/Bento'
+import { useData } from '../components/Data'
+import { site, hall } from '../data/site'
+import { countItems, services, staff } from '../data/menus'
 
 const features = [
   { icon: '⭐', en: 'Best Quality', ta: 'சிறந்த தரம்', dEn: 'Fresh ingredients and traditional recipes in every dish.', dTa: 'ஒவ்வொரு உணவிலும் புதிய பொருட்கள் மற்றும் பாரம்பரிய சுவை.' },
@@ -12,6 +14,7 @@ const features = [
 ]
 
 export default function Home() {
+  const { groups, gallery } = useData()
   return (
     <>
       <section className="hero">
@@ -61,7 +64,7 @@ export default function Home() {
           <div className="cards">
             {groups.map((g) => (
               <Link to={`/menu?tab=${g.id}`} className="gcard" key={g.id}>
-                <Photo id={g.photos[0]} alt={g.en} />
+                {g.photos?.[0] ? <Photo id={g.photos[0]} alt={g.en} /> : <div className="gcard__ph" aria-hidden="true">🍽️</div>}
                 <div className="gcard__body">
                   <h3><T en={g.en} ta={g.ta} /></h3>
                   <p>{countItems(g)} <T en={g.menus.length > 1 ? `items in ${g.menus.length} menus` : 'items'} ta={g.menus.length > 1 ? `உணவுகள் · ${g.menus.length} மெனுக்கள்` : 'உணவுகள்'} /></p>
@@ -110,14 +113,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section--soft">
-        <div className="container">
-          <h2 className="section__title"><T en="Moments We Served" ta="நாங்கள் சேவை செய்த தருணங்கள்" /></h2>
-          <div className="gallery">
-            {gallery.map(([id, alt]) => <Photo key={id} id={id} alt={alt} />)}
+      {gallery.length > 0 && (
+        <section className="section section--soft">
+          <div className="container">
+            <h2 className="section__title"><T en="Moments We Served" ta="நாங்கள் சேவை செய்த தருணங்கள்" /></h2>
+            <Bento items={gallery} />
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="cta">
         <Pattern />

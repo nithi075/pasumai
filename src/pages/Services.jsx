@@ -1,12 +1,13 @@
 import PageTitle from '../components/PageTitle'
-import Photo from '../components/Photo'
+import Bento from '../components/Bento'
+import { useData } from '../components/Data'
 import T from '../components/T'
 import { services, staff } from '../data/menus'
-import { gallery } from '../data/site'
 
 const icons = ['🍿', '🍭', '🎈', '🤸', '🪔', '🍫', '🎭', '🌿', '💍', '✨', '🎨', '🦜', '🎯']
 
 export default function Services() {
+  const { gallery } = useData()
   return (
     <>
       <PageTitle
@@ -31,14 +32,14 @@ export default function Services() {
           </div>
         </div>
       </section>
-      <section className="section section--soft">
-        <div className="container">
-          <h2 className="section__title"><T en="Gallery" ta="படத்தொகுப்பு" /></h2>
-          <div className="gallery">
-            {gallery.map(([id, alt]) => <Photo key={id} id={id} alt={alt} />)}
+      {gallery.length > 0 && (
+        <section className="section section--soft">
+          <div className="container">
+            <h2 className="section__title"><T en="Gallery" ta="படத்தொகுப்பு" /></h2>
+            <Bento items={gallery} />
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   )
 }

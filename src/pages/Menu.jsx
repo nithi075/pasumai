@@ -5,7 +5,8 @@ import MenuCard from '../components/MenuCard'
 import Photo from '../components/Photo'
 import T from '../components/T'
 import { useOrder } from '../components/Order'
-import { groups, countItems } from '../data/menus'
+import { useData } from '../components/Data'
+import { countItems } from '../data/menus'
 
 const norm = (s) => s.toLowerCase()
 
@@ -14,6 +15,7 @@ const matches = (it, q) =>
   (it.sub || []).some((s) => norm(s.en).includes(q) || s.ta.includes(q))
 
 export default function Menu() {
+  const { groups } = useData()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const { count } = useOrder()
@@ -27,7 +29,7 @@ export default function Menu() {
         .map((m) => ({ menu: m, items: m.items.filter((it) => matches(it, q)) }))
         .filter((r) => r.items.length),
     )
-  }, [q])
+  }, [q, groups])
 
   return (
     <>
@@ -74,9 +76,11 @@ export default function Menu() {
             )
           ) : (
             <>
-              <div className="strip">
-                {active.photos.map((id) => <Photo key={id} id={id} alt="" />)}
-              </div>
+              {active.photos?.length > 0 && (
+                <div className="strip">
+                  {active.photos.map((id) => <Photo key={id} id={id} alt="" />)}
+                </div>
+              )}
               <div className={active.cols ? 'mgrid mgrid--one' : 'mgrid'}>
                 {active.menus.map((m) => <MenuCard key={m.id} menu={m} wide={active.cols} />)}
               </div>

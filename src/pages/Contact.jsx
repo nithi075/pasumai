@@ -3,9 +3,10 @@ import PageTitle from '../components/PageTitle'
 import T from '../components/T'
 import { site, events } from '../data/site'
 import { openWhatsApp } from '../utils/whatsapp'
-import { groups } from '../data/menus'
+import { useData } from '../components/Data'
 
 export default function Contact() {
+  const { groups } = useData()
   const [f, setF] = useState({ name: '', phone: '', event: events[0], date: '', guests: '', menu: '', note: '' })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 

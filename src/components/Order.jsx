@@ -1,28 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { groups } from '../data/menus'
+import { useData } from './Data'
 
 const KEY = 'pasumai-order'
-const allMenus = groups.flatMap((g) => g.menus)
 
-// Saved selection = { [menuId]: [dish English names] }. Drop anything that no longer exists in the menu.
+// Saved selection = { [menuId]: [dish English names] }. Dishes removed from a menu are ignored automatically.
 const read = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY)) || {}
-    const clean = {}
-    allMenus.forEach((m) => {
-      const valid = (saved[m.id] || []).filter((en) => m.items.some((it) => it.en === en))
-      if (valid.length) clean[m.id] = valid
-    })
-    return clean
-  } catch {
-    return {}
-  }
+  try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} }
 }
 
 const OrderContext = createContext(null)
 export const useOrder = () => useContext(OrderContext)
 
 export function OrderProvider({ children }) {
+  const { groups } = useData()
+  const allMenus = useMemo(() => groups.flatMap((g) => g.menus), [groups])
   const [sel, setSel] = useState(read)
 
   useEffect(() => {
@@ -48,7 +39,7 @@ export function OrderProvider({ children }) {
   const selectAll = useCallback((menuId) => {
     const m = allMenus.find((x) => x.id === menuId)
     if (m) setSel((s) => write(s, menuId, m.items.map((it) => it.en)))
-  }, [])
+  }, [allMenus])
 
   const clearMenu = useCallback((menuId) => setSel((s) => write(s, menuId, [])), [])
   const clearAll = useCallback(() => setSel({}), [])
@@ -59,7 +50,7 @@ export function OrderProvider({ children }) {
       allMenus
         .map((menu) => ({ menu, items: menu.items.filter((it) => sel[menu.id]?.includes(it.en)) }))
         .filter((s) => s.items.length),
-    [sel],
+    [sel, allMenus],
   )
 
   const count = useMemo(() => sections.reduce((n, s) => n + s.items.length, 0), [sections])
