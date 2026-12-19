@@ -1,14 +1,18 @@
+const address = 'No.2/285 Varsha Towers, Opp City Union Bank, Mettupalayam Road, Annur, Coimbatore - 641653'
+
 export const site = {
   name: 'Pasumai Caterers',
   nameTa: 'பசுமை கேட்டரர்ஸ்',
   taglineEn: 'Filling every occasion with great food & service',
   taglineTa: 'ஒவ்வொரு விழாவிலும் சிறந்த உணவு & சேவை',
 
-  address: 'No.2/285 Varsha Towers, Opp City Union Bank, Mettupalayam Road, Annur, Coimbatore - 641 653.',
+  address,
+  shortAddress: 'Varsha Towers, Mettupalayam Road, Annur, Coimbatore',
+  mapUrl: `https://www.google.com/maps?q=${encodeURIComponent(address)}`,
 
   phones: [
-    { label: '9487615251', tel: '+919487615251' },
-    { label: '9381282828', tel: '+919381282828' },
+    { label: '94876 15251', tel: '+919487615251' },
+    { label: '93812 82828', tel: '+919381282828' },
   ],
 
   whatsapp: '918667041407',
@@ -16,21 +20,16 @@ export const site = {
   web: 'www.pasumai-caterers.in',
 }
 
-
 export const events = ['Wedding', 'Reception', 'Engagement', 'Seemantham', 'Birthday', 'Housewarming', 'Corporate', 'Other']
 
-// Inno Hall details. Fill capacity / hallAddress when you have them - they show up on the Hall page only if filled.
 export const hall = {
   name: 'Inno Hall',
   nameTa: 'இன்னோ ஹால்',
-  capacity: '',      // e.g. '500 guests'
-  hallAddress: '',   // leave empty to hide
-  // Replace these with real Inno Hall photos (put files in public/images and use the file name without .webp)
+  capacity: '',
+  hallAddress: '',
   photos: ['012-029', '012-034', '012-035'],
 }
 
-// Gallery photos (public/images). When the admin panel/API is online, the gallery comes from the database;
-// this list is the starting content (used by `npm run seed` in /server) and the offline fallback.
 export const gallery = [
   ['gallery-01', 'Welcome girls in traditional Kerala sarees'],
   ['gallery-02', 'Chenda melam welcome at the entrance'],

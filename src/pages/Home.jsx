@@ -21,7 +21,7 @@ export default function Home() {
         <Pattern />
         <div className="container hero__in">
           <div className="hero__text">
-            <p className="eyebrow"><T en="Catering · West Mambalam, Chennai" ta="கேட்டரிங் · மேற்கு மாம்பலம், சென்னை" /></p>
+            <p className="eyebrow"><T en="Catering · Annur, Coimbatore" ta="கேட்டரிங் · அன்னூர், கோயம்புத்தூர்" /></p>
             <h1>
               <span className="en">We Provide Best Quality and Hygienic Food</span>
               <span className="ta" lang="ta">சிறந்த தரமான மற்றும் சுகாதாரமான உணவு</span>
@@ -127,8 +127,11 @@ export default function Home() {
         <div className="container cta__in">
           <h2><T en="Planning a function?" ta="விழா ஏற்பாடு செய்கிறீர்களா?" /></h2>
           <p><T en="Call us or send an enquiry and we will plan the perfect menu with you." ta="எங்களை அழைக்கவும் அல்லது விசாரிக்கவும், சரியான மெனுவை நாங்கள் திட்டமிடுகிறோம்." /></p>
+
           <div className="hero__cta">
-            <a className="btn btn--yellow" href={`tel:${site.phones[0].tel}`}>📞 {site.phones[0].label}</a>
+            {site.phones.map((p) => (
+              <a className="btn btn--yellow" key={p.tel} href={`tel:${p.tel}`}>📞 {p.label}</a>
+            ))}
             <Link className="btn btn--ghost" to="/contact"><T en="Send Enquiry" ta="விசாரணை அனுப்பு" /></Link>
           </div>
         </div>

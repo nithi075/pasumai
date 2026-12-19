@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import PageTitle from '../components/PageTitle'
 import T from '../components/T'
 import { site, events } from '../data/site'
@@ -85,16 +85,25 @@ export default function Contact() {
               </p>
             </div>
 
-            {/* Updated Annur, Coimbatore Google Map */}
-            <iframe
-              title="Pasumai Caterers Location - Annur"
-              loading="lazy"
-              className="map"
-              referrerPolicy="no-referrer-when-downgrade"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(
-                'No.2/285 Varsha Towers, Opp City Union Bank, Mettupalayam Road, Annur, Coimbatore - 641653'
-              )}&output=embed`}
-            />
+            <div className="mapwrap">
+              <iframe
+                title="Pasumai Caterers Location - Annur"
+                loading="lazy"
+                className="map"
+                referrerPolicy="no-referrer-when-downgrade"
+                src={`${site.mapUrl}&output=embed`}
+              />
+              <a
+                className="mapqr"
+                href={site.mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open location in Google Maps"
+              >
+                <QRCodeSVG value={site.mapUrl} size={84} level="M" />
+                <span><T en="Scan for directions" ta="வழி அறிய ஸ்கேன் செய்க" /></span>
+              </a>
+            </div>
 
           </div>
 
