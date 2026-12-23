@@ -27,6 +27,7 @@ const app = express()
 // Allowed frontend URLs
 const allowedOrigins = [
   'https://pasumai-97ny.vercel.app',
+  'https://www.pasumaicaterers.in',
   'http://localhost:5173'
 ]
 
