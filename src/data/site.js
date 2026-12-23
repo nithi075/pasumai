@@ -15,7 +15,7 @@ export const site = {
     { label: '93812 82828', tel: '+919381282828' },
   ],
 
-  whatsapp: '918667041407',
+  whatsapp: '919381282828',
   email: 'pasumaicaterers@gmail.com',
   web: 'www.pasumai-caterers.in',
 }
