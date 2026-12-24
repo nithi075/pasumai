@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Pattern from '../components/Pattern'
+import Photo from '../components/Photo'
 import T from '../components/T'
 import Bento from '../components/Bento'
 import { useData } from '../components/Data'
@@ -117,13 +118,7 @@ export default function Home() {
           <div className="cards">
             {groups.map((g) => (
               <Link to={`/menu?tab=${g.id}`} className="gcard" key={g.id}>
-                {g.photos?.[0] ? (
-                  <div>
-                    <img src={`/images/${g.photos[0]}`} alt={g.en} />
-                  </div>
-                ) : (
-                  <div className="gcard__ph" aria-hidden="true">🍽️</div>
-                )}
+                {g.photos?.[0] ? <Photo id={g.photos[0]} alt={g.en} /> : <div className="gcard__ph" aria-hidden="true">🍽️</div>}
                 <div className="gcard__body">
                   <h3><T en={g.en} ta={g.ta} /></h3>
                   <p>
@@ -151,6 +146,7 @@ export default function Home() {
       <section className="hallband">
         <Pattern />
         <div className="container hallband__in">
+          <Photo id={hall.photos[0]} className="hallband__img" alt={hall.name} />
           <div>
             <p className="eyebrow">
               <T en="Function Hall" ta="விழா அரங்கம்" />
