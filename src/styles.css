@@ -376,3 +376,41 @@ p { margin: 0 0 1em; }
 @media (max-width: 560px) {
   .mapqr { left: 8px; bottom: 8px; }
 }
+
+/* ---------- Home hero video (style.css kadaisila paste pannunga) ---------- */
+.hv { background: #2b0414; color: var(--white); }
+
+/* Video eppodhum 16:9, crop aagaadhu. Screen height-kkul adangum. */
+.hv__stage {
+  width: 100%;
+  max-width: max(320px, calc((100vh - 200px) * 16 / 9));
+  margin-inline: auto;
+}
+.hv__player { aspect-ratio: 16 / 9; background: #2b0414; }
+.hv__player video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.hv__controls { display: flex; justify-content: flex-end; gap: .5rem; padding: .6rem .8rem; }
+.hv__controls button {
+  min-height: 40px; padding: .4rem 1rem; cursor: pointer;
+  border: 1px solid var(--yellow); border-radius: 999px;
+  background: transparent; color: var(--yellow);
+  font: 600 .82rem var(--font-body);
+}
+
+.hv__text { text-align: center; padding: 1.2rem 0 3rem; }
+.hv h1 { font-size: clamp(1.6rem, 3.6vw, 3rem); color: var(--white); }
+.hv h1 .en, .hv h1 .ta { display: block; }
+.hv h1 .ta { font-size: .66em; color: var(--yellow-soft); margin-top: .35em; }
+.hv__sub { max-width: 640px; margin-inline: auto; color: var(--yellow-soft); }
+.hv__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: 1.4rem; }
+
+/* Phone portrait: buttons full width */
+@media (max-width: 560px) {
+  .hv__cta { flex-direction: column; }
+  .hv__controls { justify-content: center; }
+}
+
+/* Phone landscape: height kammi, video-kku mukkiyathuvam */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hv__stage { max-width: calc((100vh - 90px) * 16 / 9); }
+}
