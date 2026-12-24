@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import PageTitle from '../components/PageTitle'
@@ -38,6 +39,12 @@ export default function Contact() {
 
     openWhatsApp(text)
   }
+
+  // Updated Google Maps URL
+  const mapUrl = 'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3913.388615554421!2d77.09389997504852!3d11.232796588945165!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTHCsDEzJzU4LjEiTiA3N8KwMDUnNDcuMyJF!5e0!3m2!1sen!2sin!4v1798089781490!5m2!1sen!2sin'
+
+  // Google Maps directions URL for QR code
+  const directionsUrl = 'https://www.google.com/maps?q=11.232806,77.096472'
 
   return (
     <>
@@ -85,23 +92,35 @@ export default function Contact() {
               </p>
             </div>
 
+            {/* Updated Google Maps */}
             <div className="mapwrap">
               <iframe
                 title="Pasumai Caterers Location - Annur"
                 loading="lazy"
                 className="map"
-                referrerPolicy="no-referrer-when-downgrade"
-                src={`${site.mapUrl}&output=embed`}
+                src={mapUrl}
+                allowFullScreen=""
+                referrerPolicy="strict-origin-when-cross-origin"
               />
+
               <a
                 className="mapqr"
-                href={site.mapUrl}
+                href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open location in Google Maps"
               >
-                <QRCodeSVG value={site.mapUrl} size={84} level="M" />
-                <span><T en="Scan for directions" ta="வழி அறிய ஸ்கேன் செய்க" /></span>
+                <QRCodeSVG
+                  value={directionsUrl}
+                  size={84}
+                  level="M"
+                />
+                <span>
+                  <T
+                    en="Scan for directions"
+                    ta="வழி அறிய ஸ்கேன் செய்க"
+                  />
+                </span>
               </a>
             </div>
 
@@ -137,7 +156,10 @@ export default function Contact() {
             <div className="form__row">
               <label>
                 Event / விழா
-                <select value={f.event} onChange={set('event')}>
+                <select
+                  value={f.event}
+                  onChange={set('event')}
+                >
                   {events.map((x) => (
                     <option key={x}>{x}</option>
                   ))}
@@ -166,7 +188,10 @@ export default function Contact() {
 
               <label>
                 Menu / மெனு
-                <select value={f.menu} onChange={set('menu')}>
+                <select
+                  value={f.menu}
+                  onChange={set('menu')}
+                >
                   <option value="">Not decided</option>
                   {groups.flatMap((g) => g.menus).map((m) => (
                     <option key={m.id} value={m.en}>
