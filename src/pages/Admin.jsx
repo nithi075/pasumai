@@ -809,7 +809,8 @@ function MenuManager({ onAuthFail }) {
 
 function GalleryManager({ onAuthFail }) {
   const {
-    uploaded: gallery,
+    uploaded,
+    defaultGallery,
     defaultCount,
     refresh,
   } = useData()
@@ -836,6 +837,7 @@ function GalleryManager({ onAuthFail }) {
     }
   }
 
+  // Upload new photos
   const upload = (e) => {
     const files = [...e.target.files]
     e.target.value = ''
@@ -843,7 +845,6 @@ function GalleryManager({ onAuthFail }) {
     if (!files.length) return
 
     const form = new FormData()
-
     files.forEach((f) => form.append('images', f))
 
     run(
@@ -857,8 +858,29 @@ function GalleryManager({ onAuthFail }) {
     )
   }
 
+  // Hide or restore a built-in image without deleting its file
+  const toggleDefault = (image) => {
+    const hidden = !image.hidden
+
+    run(
+      () =>
+        api(
+          `/api/gallery/default-visibility/${encodeURIComponent(image.id)}`,
+          {
+            method: 'PUT',
+            auth: true,
+            body: { hidden },
+          }
+        ),
+      hidden
+        ? '✓ Default photo hidden'
+        : '✓ Default photo restored'
+    )
+  }
+
+  // Reorder uploaded images only
   const move = (i, dir) => {
-    const ids = gallery.map((g) => g.id)
+    const ids = uploaded.map((g) => g.id)
     const j = i + dir
 
     if (j < 0 || j >= ids.length) return
@@ -876,8 +898,9 @@ function GalleryManager({ onAuthFail }) {
     )
   }
 
+  // Uploaded images retain the existing permanent-remove behavior
   const del = (g) =>
-    window.confirm('Remove this photo from the gallery?') &&
+    window.confirm('Permanently remove this uploaded photo?') &&
     run(
       () =>
         api(`/api/gallery/${g.id}`, {
@@ -917,69 +940,121 @@ function GalleryManager({ onAuthFail }) {
 
         <span className="adm-hint">
           JPG / PNG / WebP – photos are resized automatically.
-          They are saved in the database and appear on the website
-          after the {defaultCount} built-in photos.
+          New photos are saved in the database and appear after
+          the visible built-in photos.
         </span>
 
         <span className="adm-msg">{msg}</span>
       </div>
 
-      <div className="adm-gal">
-        {gallery.map((g, i) => (
-          <figure className="adm-photo" key={g.id}>
-            <img
-              src={g.src}
-              alt={g.alt}
-              loading="lazy"
-            />
+      {/* Built-in images: hide and restore */}
+      <div className="adm-card">
+        <h3>Built-in Gallery Photos ({defaultCount})</h3>
 
-            <input
-              className="adm-in"
-              defaultValue={g.alt}
-              placeholder="Caption"
-              onBlur={(e) =>
-                caption(g, e.target.value)
-              }
-            />
+        <p className="adm-hint">
+          Hide a built-in photo to remove it from the website gallery.
+          The original image file is not deleted. Restore it anytime.
+        </p>
 
-            <div className="adm-row">
-              <button
-                type="button"
-                className="adm-btn"
-                disabled={i === 0 || busy}
-                onClick={() => move(i, -1)}
-              >
-                ←
-              </button>
+        <div className="adm-gal">
+          {defaultGallery.map((g) => (
+            <figure
+              className="adm-photo"
+              key={g.id}
+              style={{ opacity: g.hidden ? 0.6 : 1 }}
+            >
+              <img
+                src={g.src}
+                alt={g.alt}
+                loading="lazy"
+              />
 
-              <button
-                type="button"
-                className="adm-btn"
-                disabled={i === gallery.length - 1 || busy}
-                onClick={() => move(i, 1)}
-              >
-                →
-              </button>
+              <p>{g.alt}</p>
 
-              <button
-                type="button"
-                className="adm-btn adm-btn--danger"
+              <div className="adm-row">
+                <span className="adm-hint">
+                  {g.hidden ? 'Hidden' : 'Visible'}
+                </span>
+
+                <button
+                  type="button"
+                  className={`adm-btn ${
+                    g.hidden ? 'adm-btn--add' : 'adm-btn--danger'
+                  }`}
+                  disabled={busy}
+                  onClick={() => toggleDefault(g)}
+                >
+                  {g.hidden ? 'Restore' : 'Hide'}
+                </button>
+              </div>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      {/* Uploaded images: reorder, edit caption and remove */}
+      <div className="adm-card">
+        <h3>Uploaded Gallery Photos ({uploaded.length})</h3>
+
+        <p className="adm-hint">
+          Uploaded photos are stored in MongoDB. Remove permanently
+          only the uploaded photos you no longer need.
+        </p>
+
+        <div className="adm-gal">
+          {uploaded.map((g, i) => (
+            <figure className="adm-photo" key={g.id}>
+              <img
+                src={g.src}
+                alt={g.alt}
+                loading="lazy"
+              />
+
+              <input
+                className="adm-in"
+                defaultValue={g.alt}
+                placeholder="Caption"
                 disabled={busy}
-                onClick={() => del(g)}
-              >
-                Remove
-              </button>
-            </div>
-          </figure>
-        ))}
+                onBlur={(e) => caption(g, e.target.value)}
+              />
 
-        {!gallery.length && (
-          <p className="empty">
-            No photos added from the admin yet.
-            The {defaultCount} built-in photos are always
-            shown on the website.
-          </p>
-        )}
+              <div className="adm-row">
+                <button
+                  type="button"
+                  className="adm-btn"
+                  disabled={i === 0 || busy}
+                  onClick={() => move(i, -1)}
+                >
+                  ←
+                </button>
+
+                <button
+                  type="button"
+                  className="adm-btn"
+                  disabled={i === uploaded.length - 1 || busy}
+                  onClick={() => move(i, 1)}
+                >
+                  →
+                </button>
+
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--danger"
+                  disabled={busy}
+                  onClick={() => del(g)}
+                >
+                  Remove
+                </button>
+              </div>
+            </figure>
+          ))}
+
+          {!uploaded.length && (
+            <p className="empty">
+              No uploaded photos yet. Use Add photos to upload images.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )

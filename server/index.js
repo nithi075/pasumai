@@ -82,7 +82,7 @@ app.post(
 // Menu API
 app.use('/api/groups', groups)
 
-// Gallery API
+// Gallery API (includes built-in image visibility endpoints)
 app.use('/api/gallery', gallery)
 
 // Error handler

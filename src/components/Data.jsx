@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useCallback,
@@ -16,17 +15,17 @@ const fallbackGallery = staticGallery.map(([id, alt]) => ({
   id,
   alt,
   src: `/images/${id}.webp`,
+  type: 'default',
+  hidden: false,
 }))
 
 const DataContext = createContext(null)
 
 export const useData = () => useContext(DataContext)
 
-// Compare values without case or extra spaces
 const norm = (value) =>
   String(value ?? '').trim().toLowerCase()
 
-// Merge two arrays without losing existing entries
 const mergeList = (
   base = [],
   added = [],
@@ -36,7 +35,6 @@ const mergeList = (
 
   for (const item of added) {
     const key = getKey(item)
-
     const index = result.findIndex(
       (existing) => getKey(existing) === key
     )
@@ -54,7 +52,6 @@ const mergeList = (
   return result
 }
 
-// Merge default groups with database groups
 const mergeGroups = (defaults = [], database = []) => {
   const result = [...defaults]
 
@@ -65,7 +62,6 @@ const mergeGroups = (defaults = [], database = []) => {
         norm(group.en) === norm(dbGroup.en)
     )
 
-    // New category: append it
     if (index === -1) {
       result.push(dbGroup)
       continue
@@ -73,7 +69,6 @@ const mergeGroups = (defaults = [], database = []) => {
 
     const oldGroup = result[index]
 
-    // Merge menus
     const menus = mergeList(
       oldGroup.menus || [],
       dbGroup.menus || [],
@@ -91,11 +86,8 @@ const mergeGroups = (defaults = [], database = []) => {
           norm(menu.id || menu.en)
       )
 
-      if (!oldMenu || !dbMenu) {
-        return menu
-      }
+      if (!oldMenu || !dbMenu) return menu
 
-      // Merge starters and items
       const mergedItems = mergeList(
         oldMenu.items || [],
         dbMenu.items || []
@@ -108,9 +100,7 @@ const mergeGroups = (defaults = [], database = []) => {
           (x) => norm(x.en) === norm(item.en)
         )
 
-        if (!oldItem || !dbItem) {
-          return item
-        }
+        if (!oldItem || !dbItem) return item
 
         return {
           ...oldItem,
@@ -125,12 +115,10 @@ const mergeGroups = (defaults = [], database = []) => {
       return {
         ...oldMenu,
         ...dbMenu,
-
         starters: mergeList(
           oldMenu.starters || [],
           dbMenu.starters || []
         ),
-
         items: mergedItems,
       }
     })
@@ -138,14 +126,12 @@ const mergeGroups = (defaults = [], database = []) => {
     result[index] = {
       ...oldGroup,
       ...dbGroup,
-
       photos: [
         ...new Set([
           ...(oldGroup.photos || []),
           ...(dbGroup.photos || []),
         ]),
       ],
-
       menus,
     }
   }
@@ -156,13 +142,22 @@ const mergeGroups = (defaults = [], database = []) => {
 export function DataProvider({ children }) {
   const [groups, setGroups] = useState(staticGroups)
   const [uploaded, setUploaded] = useState([])
+  const [defaultGallery, setDefaultGallery] =
+    useState(fallbackGallery)
   const [live, setLive] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
-      const [g, im] = await Promise.all([
+      const ids = fallbackGallery
+        .map((image) => image.id)
+        .join(',')
+
+      const [g, im, visibility] = await Promise.all([
         api('/api/groups'),
         api('/api/gallery'),
+        api(
+          `/api/gallery/default-visibility?ids=${encodeURIComponent(ids)}`
+        ),
       ])
 
       if (Array.isArray(g)) {
@@ -175,13 +170,29 @@ export function DataProvider({ children }) {
             id: x.id,
             alt: x.alt,
             src: `${API}${x.url}`,
+            type: 'uploaded',
           }))
         )
       }
 
+      const hiddenIds = new Set(
+        Array.isArray(visibility)
+          ? visibility
+              .filter((x) => x.hidden)
+              .map((x) => x.imageId)
+          : []
+      )
+
+      setDefaultGallery(
+        fallbackGallery.map((image) => ({
+          ...image,
+          hidden: hiddenIds.has(image.id),
+        }))
+      )
+
       setLive(true)
     } catch {
-      // Backend offline: keep built-in content
+      // Keep built-in content available if the backend is offline.
       setLive(false)
     }
   }, [])
@@ -190,9 +201,9 @@ export function DataProvider({ children }) {
     refresh()
   }, [refresh])
 
-  // Default gallery first, uploaded photos next
+  // Only visible built-in images are sent to the public website gallery.
   const gallery = [
-    ...fallbackGallery,
+    ...defaultGallery.filter((image) => !image.hidden),
     ...uploaded,
   ]
 
@@ -202,6 +213,7 @@ export function DataProvider({ children }) {
         groups,
         gallery,
         uploaded,
+        defaultGallery,
         defaultCount: fallbackGallery.length,
         live,
         refresh,
